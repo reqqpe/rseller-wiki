@@ -2,19 +2,53 @@
 icon: message
 ---
 
-# Список действий в менюшках
+# Действия в GUI-кнопках
 
+Действия указываются в YAML-конфигах GUI в поле `actions` (или аналогичном, в зависимости от структуры файла). Каждое действие — строка, начинающаяся с тега в квадратных скобках.
 
+## Список действий
 
-<table><thead><tr><th>Действие</th><th>Описание</th><th>Где можно использовать</th></tr></thead><tbody><tr><td><pre><code>[console]
-</code></pre></td><td>Выполняет действие от имени консоли</td><td>Во всех менюшках</td></tr><tr><td><pre><code>[player]
-</code></pre></td><td>Выполняет действие от имени игрока</td><td>Во всех менюшках</td></tr><tr><td><pre><code>[text]
-</code></pre></td><td>Отправляет текст игроку</td><td>Во всех менюшках</td></tr><tr><td><pre><code>[opengui]
-</code></pre></td><td>Открывает, то или иное меню<br>(Это ни как не связанно с deluxemenus, это собственная система)<br>Список возможных меню:<br>1. autoSellGUI<br>2. mainGUI</td><td>Во всех менюшках</td></tr><tr><td><pre><code>[close]
-</code></pre></td><td>Закрыть меню</td><td>Во всех менюшках</td></tr><tr><td><pre><code>[sell]
-</code></pre></td><td>Вызывает метод скупки инвентаря</td><td>Только в mainGUI</td></tr><tr><td><pre><code>[next_page]
-</code></pre></td><td>Следующая страница</td><td>Только в autoSellGUI</td></tr><tr><td><pre><code>[prev_page]
-</code></pre></td><td>Предыдущая страница</td><td>Только в autoSellGUI</td></tr><tr><td><pre><code>[switch_category]
-</code></pre></td><td>Сменить категорию<br>Пример:<br>следующия категория [switch_category] +1<br>предыдущая категория<br>[switch_category] -1<br><br>и т.п.</td><td>Только в autoSellGUI</td></tr><tr><td><pre><code>[set_category]
-</code></pre></td><td>Установить категорию<br>[set_category] example<br>у станавливает категорию example</td><td>Только в autoSellGUI</td></tr><tr><td></td><td></td><td></td></tr></tbody></table>
+| Действие | Описание | Где доступно |
+|---|---|---|
+| `[console] <команда>` | Выполнить команду от имени консоли | Все меню |
+| `[player] <команда>` | Выполнить команду от имени игрока | Все меню |
+| `[text] <текст>` | Отправить текст игроку | Все меню |
+| `[opengui] <id>` | Открыть меню по id | Все меню |
+| `[close]` | Закрыть текущее меню | Все меню |
+| `[sell]` | Продать предметы из слотов GUI | Только mainGUI |
+| `[next_page]` | Следующая страница | Только autoSellGUI |
+| `[prev_page]` | Предыдущая страница | Только autoSellGUI |
+| `[switch_category] +1` | Переключить на следующую категорию | Только autoSellGUI |
+| `[switch_category] -1` | Переключить на предыдущую категорию | Только autoSellGUI |
+| `[set_category] <id>` | Установить конкретную категорию | Только autoSellGUI |
 
+Для `[opengui]` доступные id: `mainGUI`, `autoSellGUI`, `allSellGUI`. Это внутренняя система плагина, не DeluxeMenus.
+
+## Пример в конфиге GUI
+
+```yml
+items:
+  close-button:
+    slot: 49
+    material: BARRIER
+    name: "&cЗакрыть"
+    actions:
+      - "[close]"
+
+  autosell-button:
+    slot: 45
+    material: HOPPER
+    name: "&aАвто-скупка"
+    actions:
+      - "[opengui] autoSellGUI"
+
+  sell-button:
+    slot: 48
+    material: EMERALD
+    name: "&aПродать"
+    actions:
+      - "[sell]"
+      - "[text] &aПредметы проданы"
+```
+
+Несколько действий на одной кнопке выполняются последовательно сверху вниз.
