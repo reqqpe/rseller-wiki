@@ -1,0 +1,12 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: rSeller
+  structure:
+    - type: space
+      key: space-1
+      title: rSeller
+      path: rseller
+      default: true
+      content:
+        directory: ./rseller
+        language: ru
