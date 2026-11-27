@@ -4,14 +4,70 @@ icon: message
 
 # Работа с меню
 
-## Структура предмета в GUI
+Все меню конфигурируются через yaml-файлы в папке `plugins/rSeller/GUI/`.
+
+Меню делятся на две группы:
+
+**Игровые** — видят все игроки:
+- `mainGUI` — выбор режима продажи
+- `allSellGUI` — универсальный скупщик, кидаешь предметы в слоты
+- `autoSellGUI` — управление авто-скупкой
+
+**Технические** — только для администраторов (`rseller.admin`):
+- `itemListGUI` — список предметов из `items.yml`
+- `itemEditGUI` — редактор конкретного предмета
+- `sellLogGUI` — просмотр логов продаж
+
+Подробнее по каждому меню — в подразделах.
+
+---
+
+## Кастомные меню
+
+Помимо встроенных, можно добавить собственные меню. Плагин загружает их через `registered-menus` в `config.yml`:
 
 ```yml
+registered-menus:
+  - mainGUI
+  - myCustomMenu
+```
+
+Для каждого имени из списка плагин ищет файл `GUI/<name>.yml`. Если файла нет — ошибка в консоли. Кастомное меню поддерживает всю ту же структуру что и встроенные, кроме специфичных акшенов (`[sell]`, `[switch_category]` и т.д.) — в нём работают только универсальные.
+
+После добавления нового меню — `registered-menus` обновить и выполнить `/rseller reload guis`.
+
+---
+
+## Полный синтаксис файла меню
+
+```yml
+title: "&8Название меню"
+size: 54
+update_interval: 40
+
+special-slots:
+  - 0-44
+
+autosell_item:          # только autoSellGUI
+  name: "&f{item_name}"
+  autosell-enchanted: true
+  lore:
+    - "{state_autosell}"
+
+log_item:               # только sellLogGUI
+  fallback-material: PAPER
+  name: "&e{item_id} &7x{amount}"
+  lore:
+    - "{player}"
+
 items:
-  my_button:
+  my_item:
     material: EMERALD
     slot: 10
-    name: "&aКнопка"
+    slots:
+      - 0-8
+      - 18
+    name: "&aНазвание"
     lore:
       - "&7Описание"
     amount: 1
@@ -21,41 +77,60 @@ items:
       - HIDE_ENCHANTS
     enchants:
       sharpness: 1
-    left_click_actions:
-      - "[text] &aЛевый клик"
-    right_click_actions:
-      - "[text] &aПравый клик"
-    left_shift_click_actions:
-      - "[text] &aShift + ЛКМ"
-    right_shift_click_actions:
-      - "[text] &aShift + ПКМ"
     click_actions:
-      - "[text] &aЛюбой клик"
+      - "[text] любой клик"
+    left_click_actions:
+      - "[text] левый клик"
+    right_click_actions:
+      - "[text] правый клик"
+    left_shift_click_actions:
+      - "[text] shift + лкм"
+    right_shift_click_actions:
+      - "[text] shift + пкм"
+    click_requaments:
+      имя_проверки:
+        syntax: "%rseller_level% >= 3"
+        type: AUTO
+        deny_actions:
+          - "[text] &cНедостаточно уровня"
+    left_click_requaments:
+      имя_проверки:
+        syntax: "%rseller_points% > 0"
+        type: AUTO
+        deny_actions:
+          - "[text] &cНет очков"
 ```
 
-**Параметры:**
+---
 
-`material` — материал предмета. Принимает:
+## Параметры предмета
+
+**`material`** — материал. Принимает:
 - стандартное имя: `DIAMOND`, `GRAY_STAINED_GLASS_PANE`
 - скин головы: `basehead-<base64>`
 
-`slot` — один слот. Если нужно несколько слотов, используй `slots` вместо `slot`:
+**`slot`** — один слот (0–53 для size 54).
+
+**`slots`** — несколько слотов. Принимает числа и диапазоны:
 ```yml
 slots:
-  - 0-8      # диапазон
+  - 0-8
   - 18
   - 20-22
 ```
 
-`amount` — количество предметов, от 1 до 63.
+`slot` и `slots` взаимоисключающие — используй что-то одно.
 
-`model-data` — custom model data. `-1` или отсутствие параметра — не применяется.
+**`amount`** — количество, 1–63.
 
-`update: true` — предмет будет обновляться с интервалом из `update_interval` (в тиках). Используется для отображения актуальных плейсхолдеров.
+**`model-data`** — custom model data. `-1` или отсутствие параметра — не применяется.
 
-`item-flags` — список флагов. Возможные значения: `HIDE_ENCHANTS`, `HIDE_ATTRIBUTES`, `HIDE_UNBREAKABLE`, `HIDE_DESTROYS`, `HIDE_PLACED_ON`, `HIDE_POTION_EFFECTS`.
+**`update: true`** — предмет обновляется с интервалом из `update_interval` (тики). Нужно если в `name`/`lore` есть плейсхолдеры которые меняются в реальном времени.
 
-`enchants` — зачарования. Ключ — id зачарования (minecraft namespace), значение — уровень:
+**`item-flags`** — скрывает атрибуты предмета. Доступные значения:
+`HIDE_ENCHANTS`, `HIDE_ATTRIBUTES`, `HIDE_UNBREAKABLE`, `HIDE_DESTROYS`, `HIDE_PLACED_ON`, `HIDE_POTION_EFFECTS`
+
+**`enchants`** — зачарования. Ключ — minecraft-id, значение — уровень:
 ```yml
 enchants:
   sharpness: 1
@@ -66,149 +141,126 @@ enchants:
 
 ## Требования (requaments)
 
-Перед выполнением действий можно проверить условие. Если оно не выполнено — выполнятся `deny_actions`.
+Перед выполнением действий можно проверить условие. Если не выполнено — выполняются `deny_actions`, основные действия не запускаются.
 
 ```yml
-items:
-  my_button:
-    slot: 10
-    material: EMERALD
-    name: "&aКупить"
-    click_requaments:
-      check_level:
-        syntax: "%rseller_level% >= 3"
-        type: AUTO
-        deny_actions:
-          - "[text] &cВам нужен 3 уровень!"
-    left_click_actions:
-      - "[text] &aПокупка!"
+click_requaments:
+  check_level:
+    syntax: "%rseller_level% >= 3"
+    type: AUTO
+    deny_actions:
+      - "[text] &cВам нужен 3 уровень!"
 ```
 
-Можно задать требования отдельно для конкретного типа клика: `left_click_requaments`, `right_click_requaments`.
+Версии:
+- `click_requaments` — для любого типа клика
+- `left_click_requaments` — только для ЛКМ
+- `right_click_requaments` — только для ПКМ
 
-Секций с требованиями может быть несколько — все проверяются, при первом провале выполняются `deny_actions` и клик останавливается.
+Секций можно добавить сколько угодно — все проверяются, при первом провале останавливается.
 
-**`syntax`** — выражение вида `левая_часть оператор правая_часть`. Поддерживает плейсхолдеры PlaceholderAPI.
-
-Операторы: `==`, `!=`, `>`, `<`, `>=`, `<=`
+**`syntax`** — выражение `левая_часть оператор правая_часть`. Поддерживает PlaceholderAPI. Операторы: `==`, `!=`, `>`, `<`, `>=`, `<=`.
 
 **`type`**:
-- `AUTO` — автоопределение (числа сравниваются как числа, строки как строки)
-- `INTEGER` — принудительно числовое сравнение
-- `STRING` — принудительно строковое сравнение
-
-Примеры:
-```yml
-syntax: "%rseller_level% >= 5"
-syntax: "%player_name% == Steve"
-syntax: "%rseller_points% > 100"
-```
+- `AUTO` — числа как числа, строки как строки
+- `INTEGER` — принудительно числа
+- `STRING` — принудительно строки
 
 ---
 
 ## Действия (actions)
 
-Выполняются последовательно сверху вниз.
+Выполняются сверху вниз последовательно.
 
-### `[text] <сообщение>`
-Отправляет сообщение игроку. Поддерживает цвета и PlaceholderAPI.
-```yml
-- "[text] &#54F45FПродажа прошла успешно"
-```
+### Универсальные — работают в любом меню
 
-### `[close]`
-Закрывает текущее меню.
-```yml
-- "[close]"
-```
+| Акшен | Описание |
+| --- | --- |
+| `[text] <сообщение>` | Отправить сообщение игроку. Поддерживает цвета и PlaceholderAPI |
+| `[close]` | Закрыть меню |
+| `[player] <команда>` | Выполнить команду от имени игрока, без `/` |
+| `[console] <команда>` | Выполнить команду от консоли |
+| `[opengui] <id>` | Открыть меню по id |
+| `[sound] <звук>;<громкость>;<питч>` | Воспроизвести звук. Громкость и питч опциональны |
+| `[sell] <id>;<количество>` | Продать предмет из инвентаря игрока. `all` — всё что есть |
 
-### `[player] <команда>`
-Выполняет команду от имени игрока. Без `/` в начале.
-```yml
-- "[player] warp shop"
-```
+### Только `allSellGUI`
 
-### `[console] <команда>`
-Выполняет команду от консоли. Поддерживает PlaceholderAPI.
-```yml
-- "[console] give %player_name% diamond 1"
-```
+| Акшен | Описание |
+| --- | --- |
+| `[sell]` | Продать предметы которые игрок положил в `special-slots` |
 
-### `[opengui] <id>`
-Открывает меню по id. Доступные: `mainGUI`, `autoSellGUI`, `allSellGUI`.
-```yml
-- "[opengui] autoSellGUI"
-```
+### Только `autoSellGUI`
 
-### `[sound] <звук>;<громкость>;<питч>`
-Воспроизводит звук игроку. Громкость и питч опциональны.
-```yml
-- "[sound] ENTITY_EXPERIENCE_ORB_PICKUP;1.0;1.0"
-```
-Список звуков: [Bukkit Sound](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html)
+| Акшен | Описание |
+| --- | --- |
+| `[next_page]` | Следующая страница |
+| `[prev_page]` | Предыдущая страница |
+| `[switch_category] <±N>` | Переключить категорию на N позиций вперёд или назад |
+| `[set_category] <id>` | Установить конкретную категорию |
+| `[toggle_autosell_category]` | Переключить авто-скупку для текущей категории целиком |
+| `[toggle_autosell_message]` | Переключить отправку сообщений авто-скупки |
 
-### `[sell]`
-Без аргументов — продаёт предметы из `special-slots` меню. Работает только в `allSellGUI`, где игрок физически кладёт предметы в слоты.
-```yml
-- "[sell]"
-```
+### Только `sellLogGUI`
 
-### `[sell] <id>;<количество>`
-Продаёт конкретный предмет из инвентаря игрока. Работает в любом меню.
-```yml
-- "[sell] DIAMOND;all"
-- "[sell] COAL;64"
-```
-`all` продаёт всё количество предмета что есть в инвентаре.
+| Акшен | Описание |
+| --- | --- |
+| `[next_page]` | Следующая страница |
+| `[prev_page]` | Предыдущая страница |
+| `[toggle_sort]` | Переключить поле сортировки: date → coins → points → amount |
+| `[toggle_order]` | Переключить порядок: desc ↔ asc |
 
-### `[next_page]` / `[prev_page]`
-Переключение страниц. Только в `autoSellGUI`.
-```yml
-- "[next_page]"
-- "[prev_page]"
-```
+### Только `itemListGUI`
 
-### `[switch_category] <±N>`
-Переключает категорию на N позиций вперёд или назад. Только в `autoSellGUI`.
-```yml
-- "[switch_category] +1"
-- "[switch_category] -1"
-```
+| Акшен | Описание |
+| --- | --- |
+| `[next_page]` | Следующая страница |
+| `[prev_page]` | Предыдущая страница |
+| `[add_item]` | Добавить предмет из руки в `items.yml` через чат-диалог |
 
-### `[set_category] <id>`
-Устанавливает конкретную категорию по её id из `config.yml`. Только в `autoSellGUI`.
-```yml
-- "[set_category] example"
-```
+### Только `itemEditGUI`
 
-### `[toggle_autosell_category]`
-Переключает авто-скупку для текущей открытой категории целиком. Только в `autoSellGUI`.
-```yml
-- "[toggle_autosell_category]"
-```
+| Акшен | Описание |
+| --- | --- |
+| `[price] <±N>` | Изменить цену на N. Например `[price] +10`, `[price] -1` |
+| `[points] <±N>` | Изменить очки на N. Например `[points] +0.1` |
+| `[price_input]` | Ввести цену вручную через чат |
+| `[points_input]` | Ввести очки вручную через чат |
+| `[save]` | Сохранить изменения в `items.yml` |
+| `[delete]` | Удалить предмет из `items.yml` |
+| `[back]` | Вернуться в `itemListGUI` |
 
-### `[toggle_autosell_message]`
-Переключает отправку сообщений об авто-скупке для игрока. Только в `autoSellGUI`.
+---
+
+## special-slots
+
+Слоты для динамического контента. В `autoSellGUI` — предметы авто-скупки, в `allSellGUI` — слоты куда игрок кладёт предметы для продажи, в `itemListGUI` и `sellLogGUI` — слоты для записей.
+
+Обычные предметы из секции `items` занять эти слоты не могут — будет предупреждение в консоли.
+
 ```yml
-- "[toggle_autosell_message]"
+special-slots:
+  - 10-16
+  - 19-25
+  - 28-34
 ```
 
 ---
 
-## Плейсхолдеры в GUI
+## Встроенные плейсхолдеры
 
-Помимо PlaceholderAPI, в GUI-конфигах доступны встроенные плейсхолдеры:
+Помимо PlaceholderAPI, в GUI-конфигах доступны встроенные переменные.
 
-**В `autoSellGUI`:**
+**`autoSellGUI` — в обычных предметах:**
 
 | Плейсхолдер | Описание |
 | --- | --- |
 | `{current_category}` | Название текущей категории |
-| `{category_index:-1}` | Название категории на N позиций от текущей |
+| `{category_index:N}` | Название категории на N позиций от текущей. `{category_index:0}` — текущая, `{category_index:+1}` — следующая, `{category_index:-1}` — предыдущая |
 | `{state_autosell_category}` | Состояние авто-скупки текущей категории |
 | `{state_autosell_message}` | Состояние отправки сообщений авто-скупки |
 
-**В предметах авто-скупки (`autosell_item`):**
+**`autoSellGUI` — в секции `autosell_item`:**
 
 | Плейсхолдер | Описание |
 | --- | --- |
@@ -217,18 +269,64 @@ syntax: "%rseller_points% > 100"
 | `{sell_price}` | Цена за единицу |
 | `{sell_points}` | Очки за единицу |
 
-**В `allSellGUI` (кнопка продажи):**
+**`allSellGUI` — в предметах с `update: true`:**
 
 | Плейсхолдер | Описание |
 | --- | --- |
 | `{sell_price}` | Итоговая сумма за предметы в слотах |
 | `{sell_points}` | Итоговые очки за предметы в слотах |
 
+**`sellLogGUI` — в `log_item`:**
+
+| Плейсхолдер | Описание |
+| --- | --- |
+| `{item_id}` | ID предмета |
+| `{amount}` | Количество |
+| `{player}` | Ник игрока |
+| `{coins}` | Монеты |
+| `{points}` | Очки |
+| `{source}` | Источник продажи (`GUI`, `AUTOSELL`, `MENU_ACTION`) |
+| `{date}` | Дата и время |
+| `{level}` | Уровень игрока на момент продажи |
+| `{coin_booster}` | Бустер монет на момент продажи |
+| `{point_booster}` | Бустер очков на момент продажи |
+| `{world}` | Мир |
+
+**`sellLogGUI` — в обычных предметах:**
+
+| Плейсхолдер | Описание |
+| --- | --- |
+| `{page}` | Текущая страница |
+| `{total}` | Всего страниц |
+| `{total_entries}` | Всего записей |
+| `{filter_from}` | Фильтр «от» |
+| `{filter_to}` | Фильтр «до» |
+| `{sort_field}` | Текущее поле сортировки |
+| `{sort_order}` | Текущий порядок сортировки |
+
+**`itemListGUI` — в обычных предметах:**
+
+| Плейсхолдер | Описание |
+| --- | --- |
+| `{page}` | Текущая страница |
+| `{total_pages}` | Всего страниц |
+| `{total_items}` | Всего предметов |
+
+**`itemEditGUI` — в обычных предметах:**
+
+| Плейсхолдер | Описание |
+| --- | --- |
+| `{item_id}` | ID предмета |
+| `{item_name}` | Название предмета |
+| `{item_material}` | Материал |
+| `{item_price}` | Текущая цена |
+| `{item_points}` | Текущие очки |
+
 ---
 
 ## autosell_item
 
-Секция в `autoSellGUI.yml` — шаблон для предметов авто-скупки, которые заполняют `special-slots`.
+Секция только в `autoSellGUI.yml`. Шаблон для предметов авто-скупки которые заполняют `special-slots`.
 
 ```yml
 autosell_item:
@@ -243,19 +341,25 @@ autosell_item:
     - "&fНажмите чтобы переключить"
 ```
 
-`autosell-enchanted: true` — предметы с включённой авто-скупкой будут мерцать (enchant glow).
+`autosell-enchanted: true` — предметы с включённой авто-скупкой будут мерцать.
 
 ---
 
-## special-slots
+## log_item
 
-Слоты для динамического контента — предметов авто-скупки в `autoSellGUI` или слотов для продажи в `allSellGUI`. Задаются диапазонами или отдельными числами:
+Секция только в `sellLogGUI.yml`. Шаблон для одной записи лога.
 
 ```yml
-special-slots:
-  - 10-16
-  - 19-25
-  - 28-34
+log_item:
+  fallback-material: PAPER
+  name: "&e{item_id} &7x{amount}"
+  lore:
+    - ""
+    - "&#54A0F4* &fИгрок: &e{player}"
+    - "&#54A0F4* &fМонет: &a+{coins}"
+    - "&#54A0F4* &fОчков: &b+{points}"
+    - "&#54A0F4* &fИсточник: &f{source}"
+    - "&#54A0F4* &fДата: &f{date}"
 ```
 
-Обычные предметы из секции `items` не могут занять эти слоты — будет предупреждение в консоли.
+`fallback-material` — материал если `item_id` не является валидным Bukkit Material.
