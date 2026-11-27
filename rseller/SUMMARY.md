@@ -11,6 +11,6 @@
 * [messages.yml](nastroika/messages.yml.md)
 * [database.yml](nastroika/database.yml.md)
 * [levels.yml](nastroika/levels.yml.md)
-* [Список действий в менюшках](nastroika/spisok-deistvii-v-menyushkakh.md)
+* [Работа с меню](nastroika/rabota-s-menyushkami.md)
 * [Плейсхолдеры](nastroika/pleiskholdery.md)
 * [Генерация предметов](nastroika/konfig-pedmetov.md)
