@@ -1,22 +1,8 @@
 # messages.yml
 
-Файл отвечает за все сообщения плагина: и игровые (для игроков), и консольные логи. Поддерживает HEX-цвета (`&#54F45F`) и стандартные цветовые коды.
+Игровые сообщения и консольные логи. Поддерживает HEX (`&#54F45F`) и стандартные цветовые коды (`&a`, `&f` и т.д.).
 
-## Структура
-
-Верхняя часть — игровые сообщения. Вложенная секция `console` — сообщения, которые пишутся в лог сервера при различных событиях (инициализация БД, ошибки конфигов, проверка обновлений, загрузка GUI и т.д.).
-
-## Плейсхолдеры
-
-В сообщениях можно использовать:
-- `{player}` — ник игрока
-- `{value}` — значение (например, новое количество очков)
-- `{amount}` — количество предметов
-- `{coins}` — сумма продажи
-- `{points}` — количество очков
-- `{item_name}` — название предмета
-
-## Полный конфиг
+Плейсхолдеры в сообщениях: `{player}`, `{value}`, `{amount}`, `{coins}`, `{points}`, `{item_name}`, `{required}`, `{available}`, `{current}`, `{id}`.
 
 ```yml
 reload:
@@ -32,12 +18,20 @@ not-found-player: "&#FD4747[❌] &fНе удалось найти игрока"
 update-points-sender: "&#54F45F[✔] &fУ игрока &e{player} &fтеперь &e{value} &fочков скупщика"
 update-points-target: "&#54F45F[✔] &fВаши очки скупщика были обновлены до &e{value}"
 no-sell-items: "&#FD4747[❌] &fНет предметов, которые можно продать"
+not-enough-sell-items: "&#FD4747[❌] &fНедостаточно предметов: нужно &e{required}&f, есть &e{available}"
 sell-items: "&#54F45F[✔] Вы успешно &fпродали &e{amount} &fпредмет(ов) на сумму &e{coins} &fи получили &e{points} &fочков скупщика"
-auto-sell: "&#54F45F[✔] Вы успешно &fпродали {item_name} &f[&ex{amount}&f] за &e{coins} &fмонет и &e{points} &fочков скупщика."
+auto-sell: "&#54F45F[✔] Вы успешно &fпродали {item_name} &f[&ex{amount}&f] за &e{coins} &fмонет и &e{points} &fочков скупщика." # type: sell
+auto-sell-task: "&#54F45F[✔] Вы успешно &fпродали &e{amount} &fпредмет(ов) на сумму &e{coins} &fи получили &e{points} &fочков скупщика &8(За последние 5 секунд)" # type: task
 autosell-enable: "&#54F45Fвключена"
 autosell-disable: "&#FD4747выключена"
 autosell-message-enable: "&#54F45Fвключены"
 autosell-message-disable: "&#FD4747выключены"
+autosell-not-found-category: "&#FD4747[❌] Не удалось найти категорию &e{id}"
+autosell-not-found-item: "&#FD4747[❌] Не удалось найти предмет &e{id}"
+autosell-toggle-category: "&#54F45F[✔] Вы успешно &fпереключили категорию &e{id} &fна состояние {state}"
+autosell-toggle-item: "&#54F45F[✔] Вы успешно &fпереключили предмет &e{id} &fна состояние {state}"
+autosell-usage-admin: "&#FD4747[❌] &fИспользование: /autosell <category/item> <id> [игрок]"
+autosell-usage-def: "&#FD4747[❌] &fИспользование: /autosell <category/item> <id>"
 negative-value: "&#FD4747[❌] Нельзя использовать отрицательные значения!"
 negative-set: "&#FD4747[❌] Нельзя установить отрицательное количество поинтов!"
 not-enough-points: "&#FD4747[❌] &fУ игрока недостаточно поинтов! Текущие: &e{current}"
@@ -48,6 +42,7 @@ no-item: "&#FD4747[❌] &f Похоже в вашей руке нет предм
 create-success: "&#54F45F[✔] Предмет успешно создан и записан в конфигурацию"
 
 console:
+  not-found-autosell-item: "Removed item {id} from player {player} because it was not found in any autosell category."
   database-initialized: "Database initialized: {type}"
   bstats-initialized: "bStats initialized!"
   placeholderapi-not-found: "PlaceholderAPI not found, disabling plugin"

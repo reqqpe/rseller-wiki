@@ -4,31 +4,22 @@ icon: unlock-keyhole
 
 # Установка
 
-1. Скачайте jar с [GitHub Releases](https://github.com/reqqpe/rSeller/releases/latest)
-2. Положите его в папку `plugins` сервера
-3. Запустите сервер — конфиги создадутся автоматически
+1. Скачай jar с [GitHub Releases](https://github.com/reqqpe/rSeller/releases/latest)
+2. Положи в папку `plugins`
+3. Запусти сервер — конфиги создадутся сами
 
-## Зависимости
-
-**Обязательно:**
-
+**Обязательные зависимости:**
 - [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)
-- Экономический плагин — один из:
-  - Vault (вместе с любым экономическим плагином, который его поддерживает)
-  - CoinsEngine (ExcellentEconomy)
-  - PlayerPoints
+- Экономика — один из: Vault, CoinsEngine (ExcellentEconomy), PlayerPoints
 
 **Опционально:**
+- NBTAPI — нужен только если хочешь включить проверку `nbt-tags` в `items.yml`
 
-- NBTAPI — если включена проверка `nbt-tags` в `items.yml`
+Если PlaceholderAPI или экономика не найдены — плагин отключится при старте, смотри консоль.
 
-Без PlaceholderAPI или без работающего экономического плагина rSeller отключится при старте — следите за консолью.
-
-## Настройка после установки
-
-- `config.yml` — выберите тип экономики и настройте авто-скупку
-- `items.yml` — добавьте предметы для продажи
-- `levels.yml` — уровни и мультипликаторы
-- `database.yml` — sqlite по умолчанию, mysql/postgres при необходимости
-
-Подробнее — в разделе «Настройка».
+**Что настроить после установки:**
+- `config.yml` — экономика, авто-скупка, звуки
+- `boosters.yml` — бустеры по пермишенам
+- `items.yml` — предметы для продажи
+- `levels.yml` — уровни и множители
+- `database.yml` — по умолчанию sqlite, можно переключить на mysql/postgres

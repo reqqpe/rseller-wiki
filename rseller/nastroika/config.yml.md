@@ -11,13 +11,20 @@ economy:
   coinsengine:
     currency-name: money
 
+registered-menus: # Название файла без .yml
+  - mainGUI
+
 autosell:
-  enable: true
+  enable: true # Работает только после перезагрузки сервера
+  message-settings:
+    type: sell # sell — сообщение при каждой продаже, task — сводка раз в N секунд
+    send-type: message # message или actionbar
+    task-delay: 5 # в секундах, работает только если type: task
   settings:
-    type: pickup # pickup или task
-    sell-inventory: false
-    task-delay: 5
-  type-list: false # false - чёрный список, true - белый список
+    type: pickup # pickup — при подборе предмета, task — по таймеру
+    sell-inventory: false # true — продаёт весь инвентарь, false — только подобранный (только для pickup)
+    task-delay: 5 # в секундах, работает только если type: task
+  type-list: false # false — чёрный список миров, true — белый
   worlds-list:
     - spawn
   start_category: example
@@ -38,6 +45,8 @@ autosell:
         - NETHERITE_INGOT
 
 numbers_format:
+  # %.Nf — N знаков после запятой
+  # ~ в конце убирает лишние нули: 20.00 -> 20, 20.10 -> 20.1
   placeholders:
     points: "%.2f~"
     points_needed: "%.2f~"
@@ -54,15 +63,6 @@ numbers_format:
     points: "%.2f~"
     coins: "%.2f~"
 
-boosters:
-  donate:
-    coin-multiplier: 2.0
-    point-multiplier: 2.0
-  booster-coin:
-    coin-multiplier: 1.5
-  booster-point:
-    point-multiplier: 1.5
-
 sounds:
   sell: "ENTITY_EXPERIENCE_ORB_PICKUP"
   sell-volume: 1.0
@@ -75,56 +75,31 @@ sounds:
   no-sell-pitch: 1.0
 ```
 
-## Разбор параметров
+---
 
-### sell-command
+**sell-command** — какое меню открывает `/sell`. Варианты: `mainGUI`, `allSellGUI`, `autoSellGUI`.
 
-Какое меню открывается командой `/sell`. Возможные значения: `mainGUI`, `allSellGUI`, `autoSellGUI` — соответствуют файлам GUI в папке плагина.
+**economy.type** — `VAULT`, `COINSENGINE` или `PLAYERPOINTS`. Для CoinsEngine нужно указать `currency-name` — название валюты из плагина.
 
-### economy
+**registered-menus** — список GUI-файлов, которые плагин загружает. Если добавишь кастомное меню — впиши сюда его название без `.yml`.
 
-`type` — выберите один из: `VAULT`, `COINSENGINE`, `PLAYERPOINTS`.
+**autosell.enable** — включает/выключает авто-скупку. Изменение применяется только после перезапуска сервера.
 
-Для CoinsEngine нужно дополнительно указать `currency-name` — название валюты, которая зарегистрирована в плагине.
+**autosell.message-settings** — как отправлять сообщение о продаже:
+- `type: sell` — сообщение при каждой продаже
+- `type: task` — суммарное сообщение раз в `task-delay` секунд
+- `send-type` — `message` (в чат) или `actionbar`
 
-### autosell
+**autosell.settings.type** — режим работы авто-скупки:
+- `pickup` — срабатывает при подборе предмета
+- `task` — проверяет инвентарь каждого игрока каждые `task-delay` секунд
 
-`enable` — включает или отключает авто-скупку. Изменение этого параметра применяется только после перезагрузки сервера.
+**autosell.settings.sell-inventory** — только для `pickup`. При `true` при подборе продаётся весь инвентарь, при `false` — только подобранный предмет.
 
-`settings.type`:
-- `pickup` — предмет продаётся в момент, когда игрок его подбирает
-- `task` — инвентарь каждого игрока проверяется с заданным интервалом
+**worlds-list / type-list** — список миров. `type-list: false` — чёрный список (работает везде кроме указанных), `true` — белый (только в указанных).
 
-`sell-inventory` — работает только при `type: pickup`. Если `true`, при подборе продаётся весь инвентарь, если `false` — только подобранный предмет.
+**autosell.categories** — категории предметов в GUI авто-скупки. Ключевое слово `all` в списке `items` добавляет все предметы из `items.yml`.
 
-`task-delay` — интервал в секундах для режима `task`.
+**numbers_format** — формат чисел в GUI и сообщениях. `%.2f~` выведет `20` вместо `20.00` и `20.5` вместо `20.50`.
 
-`type-list` / `worlds-list` — управление тем, в каких мирах работает авто-скупка. При `type-list: false` список является чёрным (авто-скупка работает везде, кроме указанных миров), при `true` — белым.
-
-`start_category` — id категории, которая открывается в GUI авто-скупки по умолчанию.
-
-`categories` — список категорий предметов для GUI авто-скупки. Каждая категория имеет отображаемое `name` и список `items` (Material-имена или ключевое слово `all` для всех предметов).
-
-### numbers_format
-
-Формат отображения чисел в GUI и сообщениях. Используется шаблон в стиле `printf`:
-- `%.2f` — два знака после запятой (`20.00`)
-- `%.2f~` — два знака, но лишние нули убираются (`20`, `20.1`)
-
-Секции: `placeholders` (плейсхолдеры PlaceholderAPI), `mainGUI`, `autoSellGUI`, `messages`.
-
-### boosters
-
-Бустеры по пермишенам. Ключ — суффикс пермишена `rseller.booster.<key>`. Можно указывать `coin-multiplier`, `point-multiplier` или оба сразу. Если параметр не указан, считается равным `1.0`.
-
-Пример: игрок с пермишеном `rseller.booster.donate` получит ×2 к монетам и очкам.
-
-Важно: если ключ содержит точку (например `donate.vip`), YAML воспримет это как вложенную структуру — так делать не следует.
-
-### sounds
-
-Звуки при событиях. Значения берутся из [Bukkit Sound](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html). Пустая строка (`""`) отключает звук.
-
-- `sell` — успешная продажа через меню
-- `autosell` — успешная авто-скупка
-- `no-sell` — нечего продавать
+**sounds** — звуки на события. Пустая строка `""` отключает звук. Список звуков: [Bukkit Sound](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html).
