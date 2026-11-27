@@ -1,0 +1,63 @@
+# messages.yml
+
+Настройка сообщений и логов в консоле<br>
+
+#### &#x20;Стандартная конфигурация
+
+```yml
+reload:
+  all: "&#54F45F[✔] &fПлагин успешно перезагружен"
+  guis: "&#54F45F[✔] &fКонфигурация менюшек успешно перезагружена"
+  items: "&#54F45F[✔] &fКонфигурация предметов успешно перезагружена"
+  config: "&#54F45F[✔] &fГлавная конфигурация успешно перезагружена"
+no-permission: "&#FD4747[❌] &fУ вас нет прав использовать эту команду"
+no-arguments: "&#FD4747[❌] &fНе достаточно аргументов"
+points-usage: "&#FD4747[❌] &fИспользование: /sa points <add/remove/set> <кол-во> [игрок]"
+un-int: "&#FD4747[❌] &fВы указали неверное число: {value}"
+not-found-player: "&#FD4747[❌] &fНе удалось найти игрока"
+update-points-sender: "&#54F45F[✔] &fУ игрока &e{player} &fтеперь &e{value} &fочков скупщика"
+update-points-target: "&#54F45F[✔] &fВаши очки скупщика были обновлены до &e{value}"
+no-sell-items: "&#FD4747[❌] &fНет предметов, которые можно продать"
+sell-items: "&#54F45F[✔] Вы успешно &fпродали &e{amount} &fпредмет(ов) на сумму &e{coins} &fи получили &e{points} &fочков скупщика"
+auto-sell: "&#54F45F[✔] Вы успешно &fпродали {item_name} &f[&ex{amount}&f] за &e{coins} &fмонет и &e{points} &fочков скупщика."
+autosell-enable: "&#54F45Fвключена"
+autosell-disable: "&#FD4747выключена"
+autosell-message-enable: "&#54F45Fвключены"
+autosell-message-disable: "&#FD4747выключены"
+negative-value: "&#FD4747[❌] Нельзя использовать отрицательные значения!"
+negative-set: "&#FD4747[❌] Нельзя установить отрицательное количество поинтов!"
+not-enough-points: "&#FD4747[❌] &fУ игрока недостаточно поинтов! Текущие: &e{current}"
+already-exists-item: "&#FD4747[❌] &fНе удалось создать предмет такой айди уже существует"
+only-player: "&#FD4747[❌] &fЭту команду может использовать только игрок"
+only-console: "&#FD4747[❌] &fЭту команду может использовать только консоль"
+no-item: "&#FD4747[❌] &f Похоже в вашей руке нет предмета, возьмите предмет в руку чтобы создать"
+create-success: "&#54F45F[✔] Предмет успешно создан и записан в конфигурацию"
+
+console:
+  database-initialized: "Database initialized: {type}"
+  bstats-initialized: "bStats initialized!"
+  placeholderapi-not-found: "PlaceholderAPI not found, disabling plugin"
+  economy-not-found: "Economy {type} not found, disabling plugin"
+  economy-unknown: "Unknown economy type: {type}, disabling plugin"
+  item-saved: "[ItemStorage] Item {id} saved"
+  item-deleted: "[ItemStorage] Item {id} deleted"
+  invalid-level-id: "Invalid level id: {id}"
+  autosell-section-missing: "Section 'autosell' is missing in config.yml!"
+  autosell-invalid-item: "Invalid item id in autosell list: {id}"
+  update-available: "Update available: current {current}, latest {latest}"
+  update-not-required: "No update required: current {current}, latest {latest}"
+  update-http-error: "HTTP error while checking for updates: {code}"
+  update-error: "Error while checking for updates: {error}"
+  update-version-format: "Invalid version format: current={current}, latest={latest}"
+  menu-not-found: "Menu not found, id: {id}"
+  sound-unknown: "Unknown sound: {sound}"
+  sound-error: "Error playing sound."
+  menu-slot-out-of-bounds: "[{menu}] Skipped slot {slot} for item {item}: out of bounds (0-{max})."
+  menu-slot-occupied: "[{menu}] Skipped slot {slot} for item {item}: slot already occupied."
+  menu-no-slots: "[{menu}] No available slots for item {item}."
+  menu-unknown-material: "[{menu}] Unknown material for item {item}: {material}"
+  menu-unknown-enchant: "[{menu}] Unknown enchantment for item {item}: {enchant}"
+  menu-invalid-enchant-level: "[{menu}] Invalid enchantment level for item {item}: {level} (must be > 0)"
+  menu-enchant-error: "[{menu}] Error adding enchantment {enchant}:{level} for item {item}: {error}"
+```
+
