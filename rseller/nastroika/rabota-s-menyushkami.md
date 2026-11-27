@@ -34,7 +34,61 @@ registered-menus:
 
 Для каждого имени из списка плагин ищет файл `GUI/<name>.yml`. Если файла нет — ошибка в консоли. Кастомное меню поддерживает всю ту же структуру что и встроенные, кроме специфичных акшенов (`[sell]`, `[switch_category]` и т.д.) — в нём работают только универсальные.
 
-После добавления нового меню — `registered-menus` обновить и выполнить `/rseller reload guis`.
+После добавления нового меню — обнови `registered-menus` и выполни `/rseller reload guis`.
+
+**Пример готового кастомного меню** (`GUI/myShop.yml`):
+
+```yml
+title: "&8Магазин"
+size: 27
+
+items:
+  sell_diamond:
+    material: DIAMOND
+    slot: 11
+    name: "&bПродать алмазы"
+    lore:
+      - ""
+      - "&7Продаёт все алмазы из инвентаря"
+      - "&7Текущая цена: &a%rseller_multiplier_coins%x"
+      - ""
+    left_click_actions:
+      - "[sell] DIAMOND;all"
+      - "[text] &#54F45FАлмазы проданы"
+    click_requaments:
+      has_diamond:
+        syntax: "%player_item_in_hand% == DIAMOND"
+        type: STRING
+        deny_actions:
+          - "[text] &cАлмазов нет"
+
+  sell_iron:
+    material: IRON_INGOT
+    slot: 13
+    name: "&7Продать железо"
+    lore:
+      - ""
+      - "&7Продаёт всё железо из инвентаря"
+      - ""
+    left_click_actions:
+      - "[sell] IRON_INGOT;all"
+
+  close:
+    material: BARRIER
+    slot: 15
+    name: "&cЗакрыть"
+    left_click_actions:
+      - "[close]"
+
+  decorate:
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    slots:
+      - 0-10
+      - 12-12
+      - 14-14
+      - 16-26
+```
 
 ---
 

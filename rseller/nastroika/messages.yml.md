@@ -4,6 +4,8 @@
 
 Плейсхолдеры в сообщениях: `{player}`, `{value}`, `{amount}`, `{coins}`, `{points}`, `{item_name}`, `{required}`, `{available}`, `{current}`, `{id}`.
 
+`autosell-enable` и `autosell-disable` используются не только в сообщениях команды `/autosell`, но и во встроенных плейсхолдерах GUI (`{state_autosell}`, `{state_autosell_category}`) и в PlaceholderAPI (`%rseller_autosell_state%` и т.д.).
+
 ```yml
 reload:
   all: "&#54F45F[✔] &fПлагин успешно перезагружен"

@@ -45,14 +45,18 @@ boosters:
       source: all
 ```
 
-**levels** — применять ли уровневые множители из `levels.yml` к каждому типу продажи (`gui`, `menu_action`, `autosell`).
+**levels** — применять ли уровневые множители из `levels.yml` к каждому типу продажи. Типы: `gui` (кнопка продажи в allSellGUI), `menu_action` (акшен `[sell] id;amount`), `autosell`.
 
 **sell-sources / stack-mode** — режим работы пермишен-бустеров:
-- `true` — все активные бустеры складываются: `1 + (b1-1) + (b2-1) + ...`
-- `false` — берётся только лучший по `priority`
+- `true` — все активные бустеры складываются по формуле `1 + (b1-1) + (b2-1) + ...`
+- `false` — берётся только один бустер с наибольшим `priority`
 
-**permission-boosters** — список бустеров. Параметры:
-- `permission` — право, которое даёт бустер
-- `coins` / `points` — множители
-- `priority` — приоритет при `stack-mode: false`, чем выше число тем приоритетнее
-- `source` — к каким типам продажи применяется: `all`, `gui`, `menu_action`, `autosell`
+Пример со stack-mode: у игрока есть `vip` (coins: 1.5) и `donate` (coins: 2.0). При `stack-mode: true` итог будет `1 + (1.5-1) + (2.0-1) = 2.5`. При `stack-mode: false` возьмётся `donate` как более приоритетный — итог `2.0`.
+
+**permission-boosters** — список бустеров:
+- `permission` — право, которое активирует бустер
+- `coins` / `points` — множители монет и очков
+- `priority` — используется при `stack-mode: false`, чем выше число тем приоритетнее
+- `source` — к каким типам продажи применяется. `all` — ко всем, либо конкретно: `gui`, `menu_action`, `autosell`
+
+Если у игрока есть бустер с `source: gui` и бустер с `source: all`, при продаже через GUI оба будут учтены.
