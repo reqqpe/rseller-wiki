@@ -16,28 +16,6 @@ icon: hand-wave
 - GUI-редактор предметов прямо в игре
 - Генерация предметов по категориям одной командой
 
----
-
-**`/sell`** (алиасы: `/buyer`, `/seller`) — открыть меню скупщика. Какое именно меню — настраивается в `config.yml`.
-
-**`/autosell`** (алиас: `/autos`) — управление авто-скупкой:
-- `/autosell item <id>` — включить/выключить авто-скупку предмета
-- `/autosell item <id> <игрок>` — то же для другого игрока (пермишен `rseller.autosell.command.other`)
-- `/autosell category <id>` — включить/выключить авто-скупку категории целиком
-- `/autosell category <id> <игрок>` — то же для другого игрока
-
-**`/rseller`** (алиасы: `/sa`, `/rs`) — админ-команды (пермишен `rseller.admin`):
-- `/rseller reload` — полная перезагрузка
-- `/rseller reload config` — только `config.yml`
-- `/rseller reload items` — только `items.yml`
-- `/rseller reload guis` — только GUI-файлы
-- `/rseller points add/remove/set <кол-во> [игрок]` — управление очками игрока
-- `/rseller items` — открыть GUI-редактор предметов
-- `/rseller logs [player:<ник>] [from:<дд.мм.гггг>] [to:<дд.мм.гггг>] [sort:<поле>] [order:<asc|desc>]` — просмотр логов продаж
-- `/rseller generate <категория> <minPrice> <maxPrice> ...` — массовая генерация предметов
-
----
-
 **Зависимости:**
 
 PlaceholderAPI — обязательно. Один экономический плагин — Vault, CoinsEngine или PlayerPoints — тоже обязательно. NBTAPI — опционально, только если нужна проверка nbt-тегов предметов.

@@ -3,6 +3,12 @@
 * [Привет!](README.md)
 * [Как установить?](kak-ustanovit.md)
 
+## Команды
+
+* [/sell](komandy/sell.md)
+* [/autosell](komandy/autosell.md)
+* [/rseller](komandy/rseller.md)
+
 ## Настройка
 
 * [config.yml](nastroika/config.yml.md)
